@@ -152,7 +152,7 @@ footer b { font-family: var(--display); font-weight: 900; font-size: clamp(28px,
    El canvas dibuja punto por punto un suéter con "FELIZ YEITE",
    arbolitos de Ciudad Jardín y guarda. Todo en la paleta de siempre. */
 .navidad .tejido { width: 100%; display: block; background: transparent; }
-.navidad .tejido-pie { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; margin-top: 20px; }
+.navidad .tejido-pie { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 12px 24px; margin-top: 20px; }
 .navidad .tejido-pie p { font-family: var(--display); font-weight: 800; font-size: clamp(22px, 3.2vw, 36px); line-height: 1.1; }
 .btn-linea { font-family: var(--mono); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; background: none; color: var(--fg); border: 2px solid var(--fg); padding: 11px 16px; cursor: pointer; }
 .btn-linea:hover { background: var(--fg); color: var(--bg); }
@@ -171,13 +171,11 @@ footer b { font-family: var(--display); font-weight: 900; font-size: clamp(28px,
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
-<a class="salto" href="#fecha">Ir a la próxima fecha</a>
 
 <!-- MENÚ -->
 <header class="menu">
   <a class="marca" href="#">YEITE</a>
   <nav class="mono" aria-label="Secciones">
-    <a href="#fecha">Fecha</a>
     <a href="#escuchar">Escuchar</a>
     <a href="#banda" class="no-cel">Banda</a>
     <a href="#prensa">Prensa</a>
@@ -200,30 +198,16 @@ footer b { font-family: var(--display); font-weight: 900; font-size: clamp(28px,
     <img src="banda-1.jpg" alt="Yeite tocando en Graf, Ciudad Jardín" width="1400" height="1037" fetchpriority="high">
     <div class="portada-pie">
       <p>Canciones propias, entre amigos.</p>
-      <div class="prox">
-        <a class="mono" href="#fecha">Lun 7/12 · El Emergente · 21 h</a>
-        <a class="btn" href="https://events.flashpass.com.ar/eventos/laura-hall-en-vivo-7900" target="_blank" rel="noopener">Entradas</a>
-      </div>
     </div>
   </section>
 
   <!-- NAVIDAD: suéter tejido. Para sacarlo después de las fiestas, borrá esta sección entera y el script "Suéter tejido" de abajo -->
   <section class="seccion navidad" id="navidad">
-    <div class="seccion-cab"><span class="mono">Felices fiestas</span><span class="mono">Tejido punto por punto</span></div>
+    <div class="seccion-cab"><span class="mono">Felices fiestas</span></div>
     <canvas class="tejido" id="tejido" role="img" aria-label="Un suéter navideño tejido con la frase Feliz Yeite, arbolitos y guardas en verde, rojo teja y blanco cal"></canvas>
     <div class="tejido-pie">
-      <p>Cada loco con su yeite.</p>
       <button class="btn-linea" id="destejer" type="button">Destejer</button>
     </div>
-  </section>
-
-  <!-- PRÓXIMA FECHA: para cambiarla, editá el día, el lugar, la dirección y el link de entradas -->
-  <section class="seccion fecha" id="fecha">
-    <div class="seccion-cab"><span class="mono">Próxima fecha</span><span class="mono">Lunes · 21 h</span></div>
-    <div class="dia rev" aria-label="7 de diciembre">7.12</div>
-    <h3>El Emergente</h3>
-    <p class="datos mono"><a href="https://www.google.com/maps/search/?api=1&amp;query=Francisco%20Acu%C3%B1a%20de%20Figueroa%201030%2C%20Almagro" target="_blank" rel="noopener">Acuña de Figueroa 1030 · Almagro</a> · abrimos la noche de Laura Hall</p>
-    <a class="btn" href="https://events.flashpass.com.ar/eventos/laura-hall-en-vivo-7900" target="_blank" rel="noopener">Entradas anticipadas</a>
   </section>
 
   <!-- ESCUCHAR -->

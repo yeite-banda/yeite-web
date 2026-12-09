@@ -148,6 +148,15 @@ a { color: var(--link); }
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 28px var(--pad) max(28px, env(safe-area-inset-bottom)); }
 footer b { font-family: var(--display); font-weight: 900; font-size: clamp(28px, 4vw, 44px); line-height: 1; }
 
+/* ---------- Navidad: suéter tejido (sacar después de las fiestas) ----------
+   El canvas dibuja punto por punto un suéter con "FELIZ YEITE",
+   arbolitos de Ciudad Jardín y guarda. Todo en la paleta de siempre. */
+.navidad .tejido { width: 100%; display: block; background: transparent; }
+.navidad .tejido-pie { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; margin-top: 20px; }
+.navidad .tejido-pie p { font-family: var(--display); font-weight: 800; font-size: clamp(22px, 3.2vw, 36px); line-height: 1.1; }
+.btn-linea { font-family: var(--mono); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; background: none; color: var(--fg); border: 2px solid var(--fg); padding: 11px 16px; cursor: pointer; }
+.btn-linea:hover { background: var(--fg); color: var(--bg); }
+
 /* ---------- Aparición sutil al scrollear ---------- */
 .js .rev { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s ease; }
 .js .rev.ok { opacity: 1; transform: none; }
@@ -195,6 +204,16 @@ footer b { font-family: var(--display); font-weight: 900; font-size: clamp(28px,
         <a class="mono" href="#fecha">Lun 7/12 · El Emergente · 21 h</a>
         <a class="btn" href="https://events.flashpass.com.ar/eventos/laura-hall-en-vivo-7900" target="_blank" rel="noopener">Entradas</a>
       </div>
+    </div>
+  </section>
+
+  <!-- NAVIDAD: suéter tejido. Para sacarlo después de las fiestas, borrá esta sección entera y el script "Suéter tejido" de abajo -->
+  <section class="seccion navidad" id="navidad">
+    <div class="seccion-cab"><span class="mono">Felices fiestas</span><span class="mono">Tejido punto por punto</span></div>
+    <canvas class="tejido" id="tejido" role="img" aria-label="Un suéter navideño tejido con la frase Feliz Yeite, arbolitos y guardas en verde, rojo teja y blanco cal"></canvas>
+    <div class="tejido-pie">
+      <p>Cada loco con su yeite.</p>
+      <button class="btn-linea" id="destejer" type="button">Destejer</button>
     </div>
   </section>
 
@@ -350,6 +369,186 @@ footer b { font-family: var(--display); font-weight: 900; font-size: clamp(28px,
   if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('ok')); return; }
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('ok'); io.unobserve(e.target); } }), { threshold: .15 });
   els.forEach(e => io.observe(e));
+})();
+</script>
+<script>
+/* Suéter tejido de Navidad: se teje solo al aparecer en pantalla.
+   Para cambiar la frase, editá TEXTO (en mayúsculas). */
+(() => {
+  const TEXTO = 'FELIZ YEITE';
+  const C = { follaje: '#2F7D3A', monte: '#12301B', teja: '#D2553A', cal: '#F4EEDF' };
+  const cv = document.getElementById('tejido'), btn = document.getElementById('destejer');
+  if (!cv || !cv.getContext) return;
+  const ctx = cv.getContext('2d');
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let cols = 0, rows = 0, sw = 0, sh = 0, dpr = 1, mapa = [], orden = [], hechos = 0, objetivo = 0, sprites = {}, anim = 0, visto = false;
+
+  // Arbolito de Ciudad Jardín (9 x 7)
+  const ARBOL = ['....X....', '...XXX...', '..XXXXX..', '...XXX...', '.XXXXXXX.', 'XXXXXXXXX', '....X....'];
+  // Copito (7 x 7)
+  const COPO = ['...X...', '.X.X.X.', '..XXX..', 'XXX.XXX', '..XXX..', '.X.X.X.', '...X...'];
+
+  function letras(ancho) {
+    // Dibuja la frase en chiquito y la pasa a una grilla de puntos
+    const opciones = [[TEXTO], TEXTO.split(' ')];
+    let mejor = null;
+    for (const lineas of opciones) {
+      const o = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+      o.font = '900 100px Rubik, Arial, sans-serif';
+      const w = Math.max(...lineas.map(l => o.measureText(l).width));
+      const m = o.measureText('H'); const alto = (m.actualBoundingBoxAscent || 72);
+      // tamaño que entra a lo ancho, con tope de alto por línea
+      let px = Math.min(100 * (ancho - (lineas.length > 1 ? 6 : 28)) / w, 100 * 15 / alto);
+      if (lineas.length > 1) px = Math.min(px, 100 * 11 / alto);
+      const cap = Math.round(alto * px / 100);
+      if (!mejor || cap > mejor.cap) mejor = { lineas, px, cap };
+    }
+    const { lineas, px, cap } = mejor;
+    const gap = Math.max(2, Math.round(cap * .35));
+    const h = lineas.length * cap + (lineas.length - 1) * gap;
+    const o = document.createElement('canvas'); o.width = ancho; o.height = h + 2;
+    const x = o.getContext('2d', { willReadFrequently: true });
+    x.font = `900 ${px}px Rubik, Arial, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = '#000';
+    lineas.forEach((l, i) => x.fillText(l, ancho / 2, (i + 1) * cap + i * gap));
+    const d = x.getImageData(0, 0, ancho, h + 2).data;
+    const g = [];
+    for (let j = 0; j < h + 2; j++) { g.push([]); for (let i = 0; i < ancho; i++) g[j].push(d[(j * ancho + i) * 4 + 3] > 120); }
+    // saca filas vacías de arriba y abajo
+    while (g.length && !g[0].some(Boolean)) g.shift();
+    while (g.length && !g[g.length - 1].some(Boolean)) g.pop();
+    return g;
+  }
+
+  function armar() {
+    const ancho = cv.clientWidth || 300;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const paso = ancho < 600 ? 8 : 11;
+    cols = Math.max(30, Math.floor(ancho / paso));
+    sw = ancho / cols; sh = sw * .86;
+    const L = letras(cols);
+    const filas = [];
+    const fila = c => Array(cols).fill(c);
+    const guardaArboles = () => {
+      const b = []; for (let j = 0; j < 9; j++) b.push(fila(C.follaje));
+      const sep = 13, off = Math.floor(((cols - 9) % sep) / 2);
+      for (let x0 = off; x0 + 9 <= cols; x0 += sep)
+        ARBOL.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === 'X') b[j + 1][x0 + i] = C.cal; }));
+      return b;
+    };
+    const ajedrez = () => [fila(C.cal), Array.from({ length: cols }, (_, i) => i % 2 ? C.teja : C.follaje), fila(C.cal)];
+    const zonaTexto = () => {
+      const alto = Math.max(L.length + 6, 15);
+      const b = []; for (let j = 0; j < alto; j++) b.push(fila(C.teja));
+      const top = Math.floor((alto - L.length) / 2);
+      L.forEach((r, j) => r.forEach((on, i) => { if (on) b[top + j][i] = C.cal; }));
+      // copitos a los costados si sobra lugar
+      const usados = L.reduce((a, r) => { r.forEach((on, i) => { if (on) { a[0] = Math.min(a[0], i); a[1] = Math.max(a[1], i); } }); return a; }, [cols, 0]);
+      if (usados[0] >= 11 && alto >= 9) {
+        const y = Math.floor((alto - 7) / 2), xs = [Math.floor((usados[0] - 7) / 2), cols - 7 - Math.floor((usados[0] - 7) / 2)];
+        xs.forEach(x0 => COPO.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === 'X') b[y + j][x0 + i] = C.cal; })));
+      }
+      return b;
+    };
+    filas.push(fila(C.follaje), fila(C.follaje), ...guardaArboles(), ...ajedrez(), ...zonaTexto(), ...ajedrez(), ...guardaArboles(), fila(C.follaje), fila(C.follaje));
+    mapa = filas; rows = filas.length;
+    cv.style.height = Math.round(rows * sh) + 'px';
+    cv.width = Math.round(ancho * dpr); cv.height = Math.round(rows * sh * dpr);
+    // orden de tejido: de abajo hacia arriba, ida y vuelta como en las agujas
+    orden = [];
+    for (let j = rows - 1, n = 0; j >= 0; j--, n++)
+      for (let k = 0; k < cols; k++) orden.push([n % 2 ? cols - 1 - k : k, j]);
+    sprites = {};
+  }
+
+  function oscuro(hex, f) {
+    const n = parseInt(hex.slice(1), 16);
+    const r = (n >> 16) * f, g = (n >> 8 & 255) * f, b = (n & 255) * f;
+    return `rgb(${r | 0},${g | 0},${b | 0})`;
+  }
+  // Un punto de tejido: dos patitas en V, con luz de arriba a la izquierda
+  function sprite(color) {
+    if (sprites[color]) return sprites[color];
+    const w = Math.ceil(sw * dpr), h = Math.ceil(sh * dpr * 1.5);
+    const s = document.createElement('canvas'); s.width = w; s.height = h;
+    const x = s.getContext('2d');
+    for (const lado of [-1, 1]) {
+      x.save();
+      x.translate(w / 2 + lado * w * .2, h * .5);
+      x.rotate(lado * .48);
+      const gr = x.createLinearGradient(-w * .2, -h * .35, w * .2, h * .35);
+      gr.addColorStop(0, oscuro(color, lado < 0 ? 1.12 : 1.02));
+      gr.addColorStop(.55, color);
+      gr.addColorStop(1, oscuro(color, .62));
+      x.beginPath(); x.ellipse(0, 0, w * .23, h * .36, 0, 0, Math.PI * 2);
+      x.fillStyle = gr; x.fill();
+      x.lineWidth = Math.max(1, w * .05); x.strokeStyle = oscuro(color, .55); x.stroke();
+      // hebra
+      x.beginPath(); x.moveTo(-w * .06, -h * .2); x.lineTo(w * .04, h * .2);
+      x.strokeStyle = oscuro(color, .82); x.lineWidth = Math.max(.6, w * .03); x.stroke();
+      x.restore();
+    }
+    return (sprites[color] = s);
+  }
+
+  function dibujar() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    const n = Math.floor(hechos);
+    const W = sw * dpr, H = sh * dpr;
+    // de arriba hacia abajo, así la patita de abajo tapa a la de arriba
+    const hecho = new Uint8Array(cols * rows);
+    for (let k = 0; k < n; k++) { const [i, j] = orden[k]; hecho[j * cols + i] = 1; }
+    // fondo del tejido (lo que se ve entre puntos)
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++)
+      if (hecho[j * cols + i]) { ctx.fillStyle = oscuro(mapa[j][i], .45); ctx.fillRect(Math.floor(i * W), Math.floor(j * H), Math.ceil(W) + 1, Math.ceil(H) + 1); }
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++)
+      if (hecho[j * cols + i]) ctx.drawImage(sprite(mapa[j][i]), Math.round(i * W), Math.round(j * H - H * .2));
+    // la hebra suelta que va al ovillo
+    if (n > 0 && n < orden.length) {
+      const [i, j] = orden[n - 1];
+      const x0 = (i + .5) * W, y0 = (j + .5) * H, x1 = cv.width - W, y1 = cv.height;
+      ctx.beginPath(); ctx.moveTo(x0, y0);
+      ctx.bezierCurveTo(x0, y0 + H * 6, x1 - W * 10, y1 - H * 2, x1, y1);
+      ctx.strokeStyle = mapa[j][i]; ctx.lineWidth = Math.max(2, W * .28); ctx.lineCap = 'round'; ctx.stroke();
+    }
+  }
+
+  function correr() {
+    cancelAnimationFrame(anim);
+    const paso = Math.max(2, orden.length / 170);
+    const tic = () => {
+      if (hechos === objetivo) return;
+      hechos = objetivo > hechos ? Math.min(objetivo, hechos + paso) : Math.max(objetivo, hechos - paso * 1.4);
+      dibujar();
+      if (hechos !== objetivo) anim = requestAnimationFrame(tic);
+      else btn.textContent = objetivo ? 'Destejer' : 'Tejer de nuevo';
+    };
+    if (quieto) { hechos = objetivo; dibujar(); btn.textContent = objetivo ? 'Destejer' : 'Tejer de nuevo'; return; }
+    anim = requestAnimationFrame(tic);
+  }
+
+  btn.addEventListener('click', () => {
+    objetivo = objetivo ? 0 : orden.length;
+    btn.textContent = objetivo ? 'Tejiendo…' : 'Destejiendo…';
+    correr();
+  });
+
+  function empezar() {
+    armar();
+    hechos = quieto ? orden.length : 0; objetivo = hechos;
+    dibujar();
+    const io = 'IntersectionObserver' in window ? new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !visto) { visto = true; objetivo = orden.length; correr(); io.disconnect(); }
+    }, { threshold: .3 }) : null;
+    if (io) io.observe(cv); else { hechos = objetivo = orden.length; dibujar(); }
+    let ultimo = cv.clientWidth, t;
+    addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => {
+      if (cv.clientWidth === ultimo) return; ultimo = cv.clientWidth;
+      const lleno = objetivo > 0; armar(); objetivo = lleno ? orden.length : 0; hechos = objetivo; dibujar();
+    }, 150); });
+  }
+  (document.fonts && document.fonts.load ? document.fonts.load('900 40px Rubik').catch(() => {}) : Promise.resolve()).then(empezar);
 })();
 </script>
 </body>

@@ -57,7 +57,9 @@ a { color: var(--link); }
 .salto:focus { left: var(--pad); top: 8px; z-index: 10; background: var(--cal); color: var(--tinta); padding: 8px 12px; }
 
 /* Textitos en mono (etiquetas, datos, menú) */
-.mono { font-family: var(--mono); font-weight: 600; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--mono); font-weight: 600; font-size: 14px; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+/* Solo el menú queda en mayúsculas, como cartel */
+.menu nav.mono { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
 
 /* ---------- Menú: una línea de texto ---------- */
 .menu { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px var(--pad); border-bottom: 1px solid var(--line); }
@@ -65,7 +67,7 @@ a { color: var(--link); }
 .menu nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 18px; }
 .menu nav a { color: var(--fg); text-decoration: none; }
 .menu nav a:hover { color: var(--link); text-decoration: underline; }
-@media (max-width: 560px) { .menu nav { gap: 4px 12px; font-size: 12px; letter-spacing: .04em; } .menu nav .no-cel { display: none; } }
+@media (max-width: 560px) { .menu nav.mono { gap: 4px 12px; font-size: 12px; letter-spacing: .04em; } .menu nav .no-cel { display: none; } }
 
 /* ---------- La cinta: Y.E.I.T.E. gigante corriendo ---------- */
 .cinta { background: var(--follaje); color: var(--cal); overflow: hidden; border-bottom: 1px solid var(--tinta); }
@@ -102,7 +104,7 @@ a { color: var(--link); }
 .fecha .btn:hover { background: var(--teja); border-color: var(--teja); }
 
 /* ---------- Escuchar ---------- */
-.escuchar-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: start; }
+.escuchar-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
 @media (max-width: 800px) { .escuchar-grid { grid-template-columns: 1fr; } }
 .player { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 22px 0; }
 .player .tema { font-family: var(--display); font-weight: 800; font-size: clamp(30px, 4.4vw, 52px); line-height: 1; margin-bottom: 6px; }
@@ -115,7 +117,7 @@ a { color: var(--link); }
 .play[aria-pressed="true"] .i-pausa { display: block; }
 .barra { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; font-family: var(--mono); font-size: 14px; font-variant-numeric: tabular-nums; }
 .barra input { width: 100%; accent-color: var(--teja); }
-.envivo video { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: var(--tinta); }
+.envivo video { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--tinta); }
 .envivo .mono { margin-bottom: 10px; }
 
 /* ---------- Diccionario ---------- */
@@ -134,10 +136,12 @@ a { color: var(--link); }
 .integrante span { color: var(--muted); }
 
 /* ---------- Kit de prensa ---------- */
-.kit { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(28px, 5vw, 64px); }
-@media (max-width: 800px) { .kit { grid-template-columns: 1fr; } }
+.kit { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr; align-items: start; gap: 0 clamp(28px, 5vw, 64px); }
+/* Columnas independientes: el rider ocupa dos filas para que Contacto suba debajo de Dónde tocamos */
+.kit > :nth-child(1) { grid-area: 1 / 1; } .kit > :nth-child(2) { grid-area: 1 / 2; } .kit > :nth-child(3) { grid-area: 2 / 1; } .kit > :nth-child(4) { grid-area: 2 / 2 / 4 / 3; } .kit > :nth-child(5) { grid-area: 3 / 1; }
+@media (max-width: 800px) { .kit { grid-template-columns: 1fr; grid-template-rows: none; } .kit > * { grid-area: auto !important; } }
 .kit > div { border-top: 1px solid var(--line); padding: 18px 0 30px; }
-.kit h3 { font-family: var(--mono); font-size: 13px; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; margin-bottom: 12px; }
+.kit h3 { font-family: var(--mono); font-size: 14px; letter-spacing: .02em; text-transform: none; font-weight: 600; margin-bottom: 12px; }
 .kit p + p { margin-top: 12px; }
 .kit dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; }
 .kit dt { font-family: var(--mono); font-weight: 600; font-size: 15px; padding-top: 2px; font-variant-numeric: tabular-nums; }
@@ -272,7 +276,7 @@ body.volando #aterrizar { color: var(--tinta) !important; -webkit-text-fill-colo
   <section class="seccion" id="envivo">
     <div class="seccion-cab"><h2>En vivo</h2><span class="mono">El Emergente · 7/12/2026</span></div>
     <div class="fotos">
-      <figure class="grande rev"><img src="envivo-emergente-1.jpg" alt="Yeite en el escenario de El Emergente, con el cartel Y.E.I.T.E. en la pantalla y el público adelante" width="1080" height="1350" loading="lazy"><figcaption class="foto-pie">El Emergente, Almagro.</figcaption></figure>
+      <figure class="grande rev"><img src="envivo-emergente-1.jpg" alt="Yeite en el escenario de El Emergente, con el cartel Y.E.I.T.E. en la pantalla y el público adelante" width="1080" height="1350" loading="lazy"><figcaption class="foto-pie">El Emergente, Almagro</figcaption></figure>
       <figure class="rev"><img src="envivo-emergente-2.jpg" alt="La banda tocando en el escenario del Emergente" width="720" height="900" loading="lazy"></figure>
       <figure class="rev"><img src="envivo-emergente-3.jpg" alt="Lucas tocando el bajo de espaldas, bajo una luz amarilla" width="720" height="900" loading="lazy"></figure>
       <figure class="rev"><img src="envivo-emergente-4.jpg" alt="Fero en la batería" width="720" height="900" loading="lazy"></figure>
@@ -355,7 +359,7 @@ body.volando #aterrizar { color: var(--tinta) !important; -webkit-text-fill-colo
           <b>@yeite.banda</b>
           <a class="btn" href="https://ig.me/m/yeite.banda" target="_blank" rel="noopener">Escribinos por Instagram</a>
         </div>
-        <p class="nota">Fotos en alta y videos completos, a pedido.</p>
+        <p class="nota">Fotos en alta y videos completos, a pedido</p>
       </div>
     </div>
   </section>

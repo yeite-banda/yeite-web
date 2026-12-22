@@ -14,14 +14,13 @@ Cada vez que se guarda un cambio acá en GitHub, Netlify la actualiza sola en un
 
 ## Lo más común
 
-**Una fecha nueva:** en `index.html` buscá `<article class="fecha">`. Copiá un bloque entero, desde `<article class="fecha">` hasta `</article>`, pegalo abajo y cambiá día, mes, lugar y texto.
-- Si todavía no hay entradas: `<span class="pronto">Entradas muy pronto vía link</span>`
-- Si hay link: `<a class="btn solid" href="LINK-DE-ENTRADAS" target="_blank" rel="noopener">Entradas</a>`
+**La próxima fecha:** en `index.html` buscá `PRÓXIMA FECHA`. Ahí cambiás el día (el texto y también el `datetime`, que va año-mes-día) y el lugar. Cuando pase el show, borrá esa sección, desde `<section` hasta su `</section>`, y sumalo en "Dónde tocamos".
 
-**Una fecha que ya pasó:** borrá su bloque `<article>...</article>` de "Próximas fechas" y sumala en "Dónde tocamos" (buscá `Dónde tocamos`) con una línea así:
-`<dt>22/11/2026</dt><dd>Ituzaingó</dd>`
+**Un show que ya tocaron:** en `index.html` buscá `Dónde tocamos` y sumá una línea así, debajo de la última:
+`<dt>22/11/2026</dt><dd>Casa Sonora, Ituzaingó</dd>`
 
 **Cambiar una foto:** subí la foto nueva con el MISMO nombre (ej. `mati.jpg`) con **Add file → Upload files**. Reemplaza a la anterior.
+Ojo con `banda-1.jpg`, la de la portada: el nombre pasa por detrás de la banda gracias a `banda-1-recorte.webp`, que es la silueta de esa misma foto. Si cambiás la foto, borrá también en `index.html` la línea `<img>` que dice `banda-1-recorte.webp`, o pedí un recorte nuevo.
 
 ## Para no romper nada
 - Cambiá solo el texto que está entre `>` y `<`. No borres los `<` `>` ni las comillas.
